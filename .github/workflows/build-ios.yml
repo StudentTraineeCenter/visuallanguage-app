@@ -17,6 +17,10 @@ jobs:
       - name: Install JS dependencies
         run: npm install --legacy-peer-deps
 
+      - name: Patch VisionCamera iOS 18 SDK compatibility
+        run: |
+          grep -rl "appleLog2" node_modules/react-native-vision-camera/ios | xargs sed -i '' 's/\.appleLog2/\.appleLog/g'
+
       - name: Install CocoaPods
         working-directory: ios
         run: pod install
