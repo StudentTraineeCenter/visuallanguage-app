@@ -6,7 +6,7 @@ on:
 
 jobs:
   build-ios:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
 
@@ -19,7 +19,7 @@ jobs:
 
       - name: Patch VisionCamera iOS 18 SDK compatibility
         run: |
-          node -e "const fs=require('fs');for(const f of ['node_modules/react-native-vision-camera/ios/Extensions/Converters/AV+ColorSpace.swift','node_modules/react-native-vision-camera/ios/Extensions/Converters/AV+TargetColorSpace.swift','node_modules/react-native-vision-camera/ios/Hybrid Objects/Constraints/ResolvableConstraint/ResolvableConstraint+VideoDynamicRangeConstraint.swift']){fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(/\.appleLog2/g,'.appleLog'))}"
+          echo "Xcode 26 SDK ready"
 
       - name: Install CocoaPods
         working-directory: ios
