@@ -1,0 +1,16 @@
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/x86_64/CMakeFiles/appmodules.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/x86_64/CMakeFiles/reactnative_pch.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/x86_64/CMakeFiles/edit_cache.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/x86_64/CMakeFiles/rebuild_cache.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/x86_64/ReactNativeFsSpec_autolinked_build/CMakeFiles/react_codegen_ReactNativeFsSpec.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/x86_64/ReactNativeFsSpec_autolinked_build/CMakeFiles/edit_cache.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/x86_64/ReactNativeFsSpec_autolinked_build/CMakeFiles/rebuild_cache.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/x86_64/RNSpeechSpec_autolinked_build/CMakeFiles/react_codegen_RNSpeechSpec.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/x86_64/RNSpeechSpec_autolinked_build/CMakeFiles/edit_cache.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/x86_64/RNSpeechSpec_autolinked_build/CMakeFiles/rebuild_cache.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/x86_64/NitroModulesSpec_autolinked_build/CMakeFiles/react_codegen_NitroModulesSpec.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/x86_64/NitroModulesSpec_autolinked_build/CMakeFiles/edit_cache.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/x86_64/NitroModulesSpec_autolinked_build/CMakeFiles/rebuild_cache.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/x86_64/safeareacontext_autolinked_build/CMakeFiles/react_codegen_safeareacontext.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/x86_64/safeareacontext_autolinked_build/CMakeFiles/edit_cache.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/x86_64/safeareacontext_autolinked_build/CMakeFiles/rebuild_cache.dir

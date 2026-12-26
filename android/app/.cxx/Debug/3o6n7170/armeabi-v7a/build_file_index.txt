@@ -1,0 +1,5 @@
+C:\dev\VisualLanguageApp\node_modules\@dr.pogodin\react-native-fs\android\build\generated\source\codegen\jni\CMakeLists.txt
+C:\dev\VisualLanguageApp\node_modules\@mhpdev\react-native-speech\android\build\generated\source\codegen\jni\CMakeLists.txt
+C:\dev\VisualLanguageApp\node_modules\react-native-nitro-modules\android\build\generated\source\codegen\jni\CMakeLists.txt
+C:\dev\VisualLanguageApp\node_modules\react-native-safe-area-context\android\src\main\jni\CMakeLists.txt
+C:\dev\VisualLanguageApp\node_modules\react-native\ReactAndroid\cmake-utils\default-app-setup\CMakeLists.txt

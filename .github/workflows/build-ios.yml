@@ -1,0 +1,48 @@
+﻿name: Build iOS IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install JS dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Install CocoaPods
+        working-directory: ios
+        run: pod install
+
+      - name: Build unsigned Release app
+        working-directory: ios
+        run: |
+          xcodebuild \
+            -workspace VisualLanguageApp.xcworkspace \
+            -scheme VisualLanguageApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package IPA
+        working-directory: ios
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/VisualLanguageApp.app Payload/
+          zip -r VisualLanguage.ipa Payload
+
+      - name: Upload VisualLanguage.ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: VisualLanguage-iOS
+          path: ios/VisualLanguage.ipa

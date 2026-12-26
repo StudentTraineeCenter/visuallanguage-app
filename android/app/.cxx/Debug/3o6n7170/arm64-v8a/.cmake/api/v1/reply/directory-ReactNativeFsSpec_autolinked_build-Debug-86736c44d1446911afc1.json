@@ -1,0 +1,14 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : [],
+		"nodes" : []
+	},
+	"installers" : [],
+	"paths" : 
+	{
+		"build" : "ReactNativeFsSpec_autolinked_build",
+		"source" : "C:/dev/VisualLanguageApp/node_modules/@dr.pogodin/react-native-fs/android/build/generated/source/codegen/jni"
+	}
+}

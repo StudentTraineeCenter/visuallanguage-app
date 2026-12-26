@@ -1,0 +1,16 @@
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/arm64-v8a/CMakeFiles/appmodules.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/arm64-v8a/CMakeFiles/reactnative_pch.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/arm64-v8a/CMakeFiles/edit_cache.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/arm64-v8a/CMakeFiles/rebuild_cache.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/arm64-v8a/ReactNativeFsSpec_autolinked_build/CMakeFiles/react_codegen_ReactNativeFsSpec.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/arm64-v8a/ReactNativeFsSpec_autolinked_build/CMakeFiles/edit_cache.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/arm64-v8a/ReactNativeFsSpec_autolinked_build/CMakeFiles/rebuild_cache.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/arm64-v8a/RNSpeechSpec_autolinked_build/CMakeFiles/react_codegen_RNSpeechSpec.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/arm64-v8a/RNSpeechSpec_autolinked_build/CMakeFiles/edit_cache.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/arm64-v8a/RNSpeechSpec_autolinked_build/CMakeFiles/rebuild_cache.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/arm64-v8a/NitroModulesSpec_autolinked_build/CMakeFiles/react_codegen_NitroModulesSpec.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/arm64-v8a/NitroModulesSpec_autolinked_build/CMakeFiles/edit_cache.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/arm64-v8a/NitroModulesSpec_autolinked_build/CMakeFiles/rebuild_cache.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/arm64-v8a/safeareacontext_autolinked_build/CMakeFiles/react_codegen_safeareacontext.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/arm64-v8a/safeareacontext_autolinked_build/CMakeFiles/edit_cache.dir
+C:/dev/VisualLanguageApp/android/app/.cxx/RelWithDebInfo/116a446t/arm64-v8a/safeareacontext_autolinked_build/CMakeFiles/rebuild_cache.dir

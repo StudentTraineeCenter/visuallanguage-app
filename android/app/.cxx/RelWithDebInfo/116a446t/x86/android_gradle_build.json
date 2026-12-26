@@ -1,0 +1,73 @@
+{
+  "buildFiles": [
+    "C:\\dev\\VisualLanguageApp\\node_modules\\@dr.pogodin\\react-native-fs\\android\\build\\generated\\source\\codegen\\jni\\CMakeLists.txt",
+    "C:\\dev\\VisualLanguageApp\\node_modules\\@mhpdev\\react-native-speech\\android\\build\\generated\\source\\codegen\\jni\\CMakeLists.txt",
+    "C:\\dev\\VisualLanguageApp\\node_modules\\react-native-nitro-modules\\android\\build\\generated\\source\\codegen\\jni\\CMakeLists.txt",
+    "C:\\dev\\VisualLanguageApp\\node_modules\\react-native-safe-area-context\\android\\src\\main\\jni\\CMakeLists.txt",
+    "C:\\dev\\VisualLanguageApp\\node_modules\\react-native\\ReactAndroid\\cmake-utils\\default-app-setup\\CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "C:\\Users\\HP Pavilion GL\\AppData\\Local\\Android\\Sdk\\cmake\\3.22.1\\bin\\ninja.exe",
+      "-C",
+      "C:\\dev\\VisualLanguageApp\\android\\app\\.cxx\\RelWithDebInfo\\116a446t\\x86",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "C:\\Users\\HP Pavilion GL\\AppData\\Local\\Android\\Sdk\\cmake\\3.22.1\\bin\\ninja.exe",
+    "-C",
+    "C:\\dev\\VisualLanguageApp\\android\\app\\.cxx\\RelWithDebInfo\\116a446t\\x86",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {
+    "appmodules::@6890427a1f51a3e7e1df": {
+      "toolchain": "toolchain",
+      "abi": "x86",
+      "artifactName": "appmodules",
+      "output": "C:\\dev\\VisualLanguageApp\\android\\app\\build\\intermediates\\cxx\\RelWithDebInfo\\116a446t\\obj\\x86\\libappmodules.so",
+      "runtimeFiles": [
+        "C:\\dev\\VisualLanguageApp\\android\\app\\build\\intermediates\\cxx\\RelWithDebInfo\\116a446t\\obj\\x86\\libreact_codegen_safeareacontext.so"
+      ]
+    },
+    "react_codegen_NitroModulesSpec::@472a82f9c57d3d3b8644": {
+      "toolchain": "toolchain",
+      "abi": "x86",
+      "artifactName": "react_codegen_NitroModulesSpec"
+    },
+    "react_codegen_RNSpeechSpec::@87a666e7d145a880773f": {
+      "toolchain": "toolchain",
+      "abi": "x86",
+      "artifactName": "react_codegen_RNSpeechSpec"
+    },
+    "react_codegen_ReactNativeFsSpec::@fdad588840c97e8ae25e": {
+      "toolchain": "toolchain",
+      "abi": "x86",
+      "artifactName": "react_codegen_ReactNativeFsSpec"
+    },
+    "react_codegen_safeareacontext::@7984cd80db47aa7b952a": {
+      "toolchain": "toolchain",
+      "abi": "x86",
+      "artifactName": "react_codegen_safeareacontext",
+      "output": "C:\\dev\\VisualLanguageApp\\android\\app\\build\\intermediates\\cxx\\RelWithDebInfo\\116a446t\\obj\\x86\\libreact_codegen_safeareacontext.so",
+      "runtimeFiles": []
+    },
+    "reactnative_pch::@6890427a1f51a3e7e1df": {
+      "toolchain": "toolchain",
+      "abi": "x86",
+      "artifactName": "reactnative_pch",
+      "output": "C:\\dev\\VisualLanguageApp\\android\\app\\.cxx\\RelWithDebInfo\\116a446t\\x86\\libreactnative_pch.a"
+    }
+  },
+  "toolchains": {
+    "toolchain": {
+      "cCompilerExecutable": "C:\\Users\\HP Pavilion GL\\AppData\\Local\\Android\\Sdk\\ndk\\28.2.13676358\\toolchains\\llvm\\prebuilt\\windows-x86_64\\bin\\clang.exe",
+      "cppCompilerExecutable": "C:\\Users\\HP Pavilion GL\\AppData\\Local\\Android\\Sdk\\ndk\\28.2.13676358\\toolchains\\llvm\\prebuilt\\windows-x86_64\\bin\\clang++.exe"
+    }
+  },
+  "cFileExtensions": [],
+  "cppFileExtensions": [
+    "cpp",
+    "cxx"
+  ]
+}

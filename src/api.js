@@ -1,5 +1,12 @@
 import {API_KEY, API_URL, REQUEST_TIMEOUT_MS} from './config';
 
+// The server address starts as API_URL from config.js and can be changed in the app (About & server).
+let baseUrl = API_URL;
+export const getBaseUrl = () => baseUrl;
+export const setBaseUrl = url => {
+  baseUrl = (url || API_URL).trim().replace(/\/+$/, '');
+};
+
 async function request(path, options = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
@@ -8,7 +15,7 @@ async function request(path, options = {}) {
     if (API_KEY) {
       headers['X-API-Key'] = API_KEY;
     }
-    const res = await fetch(`${API_URL}${path}`, {
+    const res = await fetch(`${baseUrl}${path}`, {
       ...options,
       headers,
       signal: controller.signal,
@@ -37,6 +44,7 @@ async function request(path, options = {}) {
 }
 
 export const getLanguages = () => request('/languages');
+export const checkHealth = () => request('/health');
 export const getDictionary = () => request('/dictionary');
 
 // filePath: a file on the phone (VisionCamera gives a plain path, not file://)

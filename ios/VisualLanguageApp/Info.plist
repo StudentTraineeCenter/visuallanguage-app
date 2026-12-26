@@ -76,5 +76,9 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera is used to recognize objects and show their names in the language you are learning.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>The app connects to the recognition server on your network.</string>
 </dict>
 </plist>

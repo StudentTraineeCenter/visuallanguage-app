@@ -1,25 +1,54 @@
-import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
+﻿import React, {useCallback, useEffect, useRef, useState} from 'react';
+import {Animated, Pressable, StatusBar, StyleSheet, View, useWindowDimensions} from 'react-native';
+import {Text} from '../ui';
 import {Camera, useCameraPermission, usePhotoOutput} from 'react-native-vision-camera';
 import {unlink} from '@dr.pogodin/react-native-fs';
 import {predictPhoto} from '../api';
-import {SCAN_INTERVAL_MS} from '../config';
+import Bubble from '../components/Bubble';
 import {wordFor} from '../dictionary';
 import {library} from '../library';
 import {installVoices, speak} from '../speech';
+import {createStabilizer} from '../stability';
+import {useTheme} from '../theme';
+import {SCAN_INTERVAL_MS, TOAST_MS} from '../tuning';
 
-export default function CameraScreen({lang, locale, dictionary, active, onSaved}) {
+const trash = path => {
+  if (path) {
+    unlink(path).catch(() => {}); // already gone is fine
+  }
+};
+
+export default function CameraScreen({
+  lang,
+  locale,
+  languageLabel,
+  dictionary,
+  active,
+  paused,
+  onOpenMenu,
+  onSaved,
+  mode = 'explore',
+  onStable,
+  resetSignal,
+}) {
+  const quiz = mode === 'quiz';
+  const theme = useTheme();
+  const {width, height} = useWindowDimensions();
   const {hasPermission, requestPermission} = useCameraPermission();
   const photoOutput = usePhotoOutput();
 
   const busyRef = useRef(false); // never send two photos at the same time
-  const tempRef = useRef(null); // the newest temporary photo
-  const [busy, setBusy] = useState(false);
-  const [auto, setAuto] = useState(false);
-  const [result, setResult] = useState(null); // {response, path}
+  const savingRef = useRef(false); // pause scanning while a photo is being saved
+  const stabilizer = useRef(createStabilizer()).current;
+  const stableRef = useRef(null); // {label, path}: the object the AI is sure about
+  const toastTimer = useRef(null);
+  const flash = useRef(new Animated.Value(0)).current;
+
+  const [stable, setStable] = useState(null);
+  const [looking, setLooking] = useState(false);
   const [error, setError] = useState('');
+  const [toast, setToast] = useState('');
   const [note, setNote] = useState('');
-  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     if (!hasPermission) {
@@ -27,195 +56,294 @@ export default function CameraScreen({lang, locale, dictionary, active, onSaved}
     }
   }, [hasPermission, requestPermission]);
 
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
+
+  const showToast = message => {
+    setToast(message);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(''), TOAST_MS);
+  };
+
   const scan = useCallback(async () => {
-    if (busyRef.current) {
+    if (busyRef.current || savingRef.current) {
       return;
     }
     busyRef.current = true;
-    setBusy(true);
-    setError('');
+    setLooking(true);
     try {
       const file = await photoOutput.capturePhotoToFile({}, {});
       const response = await predictPhoto(file.filePath, lang);
-      const previous = tempRef.current;
-      tempRef.current = file.filePath;
-      setResult({response, path: file.filePath});
-      setSaved(false);
-      setNote('');
-      if (previous) {
-        unlink(previous).catch(() => {}); // saved photos are copied, so the temp file can go
+      setError('');
+      const label = response.status === 'ok' ? response.label : null;
+      const stableLabel = stabilizer.push(label);
+
+      const old = stableRef.current ? stableRef.current.path : null;
+      let next = stableRef.current;
+      if (!stableLabel) {
+        next = null;
+      } else if (label === stableLabel) {
+        next = {label: stableLabel, path: file.filePath};
+      }
+      stableRef.current = next;
+      setStable(next);
+
+      if (old && (!next || next.path !== old)) {
+        trash(old);
+      }
+      if (!next || next.path !== file.filePath) {
+        trash(file.filePath); // this photo is not needed any more
       }
     } catch (e) {
-      setError(e.message || 'Something went wrong.');
+      const message = String((e && e.message) || e).split('\n')[0];
+      // The camera needs a moment to start: that is not a real error, the next scan simply works
+      if (!/not yet attached/i.test(message)) {
+        setError(message.length > 110 ? `${message.slice(0, 107)}…` : message || 'Something went wrong.');
+      }
     } finally {
       busyRef.current = false;
-      setBusy(false);
+      setLooking(false);
     }
-  }, [photoOutput, lang]);
+  }, [photoOutput, lang, stabilizer]);
 
-  // "Auto scan": keep looking while this screen is open
+  // Keep looking while the camera screen is open (and the menu is closed)
   useEffect(() => {
-    if (!auto || !active || !hasPermission) {
+    if (!active || !hasPermission || paused) {
       return undefined;
     }
+    const first = setTimeout(scan, 600); // give the camera a moment to start
     const id = setInterval(scan, SCAN_INTERVAL_MS);
-    return () => clearInterval(id);
-  }, [auto, active, hasPermission, scan]);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
+  }, [active, hasPermission, paused, scan]);
 
-  const label = result ? result.response.label : null;
-  const confident = result ? result.response.status === 'ok' : false;
-  const word = label ? wordFor(dictionary, label, lang) : null;
-  const english = label && lang !== 'en' ? wordFor(dictionary, label, 'en').text : null;
+  // Leaving the camera screen: forget the current object
+  useEffect(() => {
+    if (!active) {
+      stabilizer.reset();
+      trash(stableRef.current ? stableRef.current.path : null);
+      stableRef.current = null;
+      setStable(null);
+    }
+  }, [active, stabilizer]);
+
+  // tell the quiz which object the AI is sure about
+  const stableLabel = stable ? stable.label : null;
+  useEffect(() => {
+    if (onStable) {
+      onStable(stableLabel);
+    }
+  }, [stableLabel]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // a new quiz question: forget what was seen before
+  useEffect(() => {
+    stabilizer.reset();
+    trash(stableRef.current ? stableRef.current.path : null);
+    stableRef.current = null;
+    setStable(null);
+  }, [resetSignal, stabilizer]);
+
+  const word = stable ? wordFor(dictionary, stable.label, lang) : null;
 
   const say = async () => {
     if (!word) {
       return;
     }
-    const r = await speak(word.text, locale);
-    if (!r.ok) {
+    const result = await speak(word.text, locale);
+    if (!result.ok) {
       setNote('Could not speak this word.');
-    } else if (r.missingVoice) {
-      setNote(`No ${locale} voice found on this phone. Tap here to install one.`);
+    } else if (result.missingVoice) {
+      setNote('No voice for this language on the phone. Tap to install one.');
     } else {
       setNote('');
     }
   };
 
-  const save = async () => {
-    if (!result || !confident || saved) {
+  const snapshot = async () => {
+    if (!stableRef.current) {
+      showToast('Aim the frame at an object first');
       return;
     }
+    savingRef.current = true;
     try {
-      await library.add(result.path, label);
-      setSaved(true);
+      await library.add(stableRef.current.path, stableRef.current.label);
+      Animated.sequence([
+        Animated.timing(flash, {toValue: 0.7, duration: 60, useNativeDriver: true}),
+        Animated.timing(flash, {toValue: 0, duration: 220, useNativeDriver: true}),
+      ]).start();
+      showToast('Saved to your library ✓');
       if (onSaved) {
         onSaved();
       }
     } catch (e) {
-      setError('Could not save the photo.');
+      showToast('Could not save the photo');
+    } finally {
+      savingRef.current = false;
     }
   };
 
   if (!hasPermission) {
     return (
-      <View style={styles.center}>
-        <Text style={styles.big}>Camera permission is needed</Text>
-        <Pressable style={styles.button} onPress={requestPermission}>
-          <Text style={styles.buttonText}>Allow camera</Text>
+      <View style={[styles.center, {backgroundColor: theme.bg}]}>
+        <Text style={[styles.permissionText, {color: theme.text}]}>
+          The camera is needed to recognize objects
+        </Text>
+        <Pressable
+          style={[styles.permissionButton, {backgroundColor: theme.accent}]}
+          onPress={requestPermission}>
+          <Text style={[styles.permissionButtonText, {color: theme.onAccent}]}>Allow camera</Text>
         </Pressable>
       </View>
     );
   }
 
+  const top = (StatusBar.currentHeight || 24) + 8;
+  const frameSize = Math.round(Math.min(width * 0.72, height * 0.42));
+  const frameTop = Math.round(height * 0.3);
+  const bubbleTop = Math.max(frameTop - 124, top + 56);
+
   return (
     <View style={styles.flex}>
-      <Camera style={styles.flex} device="back" isActive={active} outputs={[photoOutput]} />
+      <Camera style={StyleSheet.absoluteFill} device="back" isActive={active} photoQualityBalance="speed" outputs={[photoOutput]} />
 
-      <View style={styles.panel}>
-        {!!error && <Text style={styles.error}>{error}</Text>}
+      <View
+        pointerEvents="none"
+        style={[
+          styles.frame,
+          {
+            left: Math.round((width - frameSize) / 2),
+            top: frameTop,
+            width: frameSize,
+            height: frameSize,
+            borderColor: stable ? theme.accent : 'rgba(255,255,255,0.75)',
+          },
+        ]}
+      />
 
-        {word && confident && (
-          <Pressable onPress={say} style={styles.wordBox}>
-            <Text style={styles.word}>{word.text} 🔊</Text>
-            {!!word.roman && <Text style={styles.roman}>{word.roman}</Text>}
-            {!!english && <Text style={styles.english}>{english}</Text>}
-          </Pressable>
-        )}
-
-        {word && !confident && (
-          <View style={styles.wordBox}>
-            <Text style={styles.unsure}>Not sure. Move closer and keep the object in the middle.</Text>
-            {result.response.top.map((t, i) => (
-              <Text key={`${t.label}-${i}`} style={styles.english}>
-                {wordFor(dictionary, t.label, lang).text} · {Math.round(t.confidence * 100)}%
-              </Text>
-            ))}
-          </View>
-        )}
-
-        {!word && !error && (
-          <Text style={styles.hint}>
-            {busy ? 'Looking…' : 'Point the camera at an object and tap Scan.'}
-          </Text>
-        )}
-
-        {!!note && (
-          <Pressable onPress={installVoices}>
-            <Text style={styles.note}>{note}</Text>
-          </Pressable>
-        )}
-
-        <View style={styles.row}>
-          <Pressable
-            style={[styles.small, auto && styles.smallOn]}
-            onPress={() => setAuto(!auto)}>
-            <Text style={[styles.smallText, auto && styles.smallTextOn]}>
-              {auto ? 'Auto: on' : 'Auto: off'}
-            </Text>
-          </Pressable>
-
-          <Pressable style={styles.shutter} onPress={scan} disabled={busy}>
-            {busy ? <ActivityIndicator color="#2563eb" /> : null}
-          </Pressable>
-
-          <Pressable
-            style={[styles.small, (!confident || saved) && styles.smallOff]}
-            onPress={save}
-            disabled={!confident || saved}>
-            <Text style={styles.smallText}>{saved ? 'Saved ✓' : 'Save'}</Text>
-          </Pressable>
+      {!quiz && word && (
+        <View style={[styles.bubbleWrap, {top: bubbleTop, width}]}>
+          <Bubble
+            word={word}
+            note={note}
+            onSpeak={say}
+            onNote={installVoices}
+          />
         </View>
+      )}
+
+      {!quiz && !word && (
+        <View pointerEvents="none" style={[styles.hintWrap, {top: frameTop + frameSize + 14, width}]}>
+          <Text style={styles.hint}>{looking ? 'Looking…' : 'Aim the frame at an object'}</Text>
+        </View>
+      )}
+
+      {quiz && (
+        <View pointerEvents="none" style={[styles.hintWrap, {top: frameTop + frameSize + 14, width}]}>
+          <Text style={styles.hint}>
+            {word ? `Seeing: ${word.text}` : looking ? 'Scanning…' : 'Point at the object'}
+          </Text>
+        </View>
+      )}
+
+      {!quiz && (
+      <View style={[styles.topBar, {top}]}>
+        <Pressable
+          onPress={onOpenMenu}
+          accessibilityLabel="Open menu"
+          style={[styles.menuButton, {backgroundColor: theme.surface}]}>
+          <Text style={[styles.menuIcon, {color: theme.text}]}>☰</Text>
+        </Pressable>
+        <Pressable onPress={onOpenMenu} style={[styles.langChip, {backgroundColor: theme.surface}]}>
+          <Text style={[styles.langText, {color: theme.text}]}>{languageLabel}</Text>
+        </Pressable>
       </View>
+      )}
+
+      {!!error && (
+        <View style={[styles.errorWrap, {top: quiz ? top + 190 : top + 58}]}>
+          <Text style={styles.error}>{error}</Text>
+        </View>
+      )}
+
+      {!!toast && (
+        <View style={styles.toastWrap} pointerEvents="none">
+          <Text style={styles.toast}>{toast}</Text>
+        </View>
+      )}
+
+      {!quiz && (
+      <View style={styles.bottom}>
+        <Pressable
+          onPress={snapshot}
+          accessibilityLabel="Save to library"
+          style={[styles.shutter, {borderColor: theme.accent, opacity: stable ? 1 : 0.55}]}>
+          <View style={[styles.shutterInner, {backgroundColor: theme.accent}]} />
+        </Pressable>
+      </View>
+      )}
+
+      <Animated.View pointerEvents="none" style={[styles.flash, {opacity: flash}]} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: {flex: 1},
+  flex: {flex: 1, backgroundColor: '#000000'},
   center: {flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24},
-  big: {fontSize: 18, fontWeight: '600', color: '#111827', marginBottom: 16},
-  panel: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(255,255,255,0.96)',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: 16,
-    alignItems: 'center',
-  },
-  wordBox: {alignItems: 'center', marginBottom: 8},
-  word: {fontSize: 40, fontWeight: '800', color: '#111827'},
-  roman: {fontSize: 20, color: '#2563eb'},
-  english: {fontSize: 14, color: '#6b7280', marginTop: 2},
-  unsure: {fontSize: 15, color: '#92400e', textAlign: 'center', marginBottom: 4},
-  hint: {fontSize: 15, color: '#6b7280', marginBottom: 8, textAlign: 'center'},
-  error: {fontSize: 14, color: '#b91c1c', textAlign: 'center', marginBottom: 8},
-  note: {fontSize: 13, color: '#92400e', textDecorationLine: 'underline', marginBottom: 8},
-  row: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%'},
-  small: {
-    minWidth: 96,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 12,
-    backgroundColor: '#eef1f6',
-    alignItems: 'center',
-  },
-  smallOn: {backgroundColor: '#2563eb'},
-  smallOff: {opacity: 0.4},
-  smallText: {fontSize: 15, fontWeight: '600', color: '#111827'},
-  smallTextOn: {color: '#ffffff'},
-  shutter: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    borderWidth: 5,
-    borderColor: '#2563eb',
-    backgroundColor: '#ffffff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  button: {backgroundColor: '#2563eb', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12},
-  buttonText: {color: '#ffffff', fontSize: 16, fontWeight: '600'},
+  permissionText: {fontSize: 18, fontWeight: '700', textAlign: 'center', marginBottom: 16},
+  permissionButton: {paddingHorizontal: 24, paddingVertical: 12, borderRadius: 16},
+  permissionButtonText: {fontSize: 16, fontWeight: '700'},
+  frame: {position: 'absolute', borderWidth: 3, borderRadius: 32},
+  bubbleWrap: {position: 'absolute', alignItems: 'center'},
+  hintWrap: {position: 'absolute', alignItems: 'center'},
+  hint: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '600',
+    backgroundColor: 'rgba(0,0,0,0.45)',
+paddingHorizontal: 14,
+paddingVertical: 6,
+borderRadius: 14,
+overflow: 'hidden',
+},
+topBar: {position: 'absolute', left: 16, right: 16, flexDirection: 'row', alignItems: 'center'},
+menuButton: {width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center'},
+menuIcon: {fontSize: 22, fontWeight: '700'},
+langChip: {marginLeft: 10, paddingHorizontal: 14, height: 36, borderRadius: 18, justifyContent: 'center'},
+langText: {fontSize: 14, fontWeight: '700'},
+errorWrap: {position: 'absolute', left: 16, right: 16, alignItems: 'center'},
+error: {
+color: '#FFFFFF',
+backgroundColor: 'rgba(185,28,28,0.92)',
+paddingHorizontal: 14,
+paddingVertical: 8,
+borderRadius: 14,
+overflow: 'hidden',
+textAlign: 'center',
+fontSize: 13,
+},
+toastWrap: {position: 'absolute', left: 0, right: 0, bottom: 150, alignItems: 'center'},
+toast: {
+color: '#FFFFFF',
+backgroundColor: 'rgba(0,0,0,0.7)',
+paddingHorizontal: 16,
+paddingVertical: 8,
+borderRadius: 16,
+overflow: 'hidden',
+fontSize: 14,
+fontWeight: '600',
+},
+bottom: {position: 'absolute', left: 0, right: 0, bottom: 48, alignItems: 'center'},
+shutter: {
+width: 78,
+height: 78,
+borderRadius: 39,
+borderWidth: 5,
+backgroundColor: 'rgba(255,255,255,0.2)',
+alignItems: 'center',
+justifyContent: 'center',
+},
+shutterInner: {width: 54, height: 54, borderRadius: 27},
+flash: {...StyleSheet.absoluteFillObject, backgroundColor: '#FFFFFF'},
 });
