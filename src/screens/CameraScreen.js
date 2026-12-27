@@ -14,8 +14,7 @@ import {useTheme} from '../theme';
 import {SCAN_INTERVAL_MS, TOAST_MS} from '../tuning';
 
 const trash = path => {
-  if (path) {
-    unlink(path).catch(() => {}); // already gone is fine
+  if (Platform.OS !== 'ios' && path) { unlink(path).catch(() => {}); // already gone is fine
   }
 };
 
@@ -72,7 +71,7 @@ export default function CameraScreen({
     busyRef.current = true;
     setLooking(true);
     try {
-      const file = await photoOutput.capturePhotoToFile({}, {});
+      const file = await photoOutput.capturePhotoToFile({containerFormat: 'jpeg'}, {});
       const response = await predictPhoto(file.filePath, lang);
       setError('');
       const label = response.status === 'ok' ? response.label : null;
@@ -348,4 +347,5 @@ justifyContent: 'center',
 shutterInner: {width: 54, height: 54, borderRadius: 27},
 flash: {...StyleSheet.absoluteFillObject, backgroundColor: '#FFFFFF'},
 });
+
 
