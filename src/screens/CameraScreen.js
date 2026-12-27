@@ -2,6 +2,7 @@
 import {Animated, Pressable, StatusBar, StyleSheet, View, useWindowDimensions} from 'react-native';
 import {Text} from '../ui';
 import {Camera, useCameraPermission, usePhotoOutput} from 'react-native-vision-camera';
+import {Platform} from 'react-native';
 import {unlink} from '@dr.pogodin/react-native-fs';
 import {predictPhoto} from '../api';
 import Bubble from '../components/Bubble';
@@ -347,3 +348,4 @@ justifyContent: 'center',
 shutterInner: {width: 54, height: 54, borderRadius: 27},
 flash: {...StyleSheet.absoluteFillObject, backgroundColor: '#FFFFFF'},
 });
+
